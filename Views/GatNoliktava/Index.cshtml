@@ -1,0 +1,97 @@
+﻿@model IEnumerable<Individual_project_3_EL.Models.FinishedGoodStock>
+
+@{
+    ViewData["Title"] = "Finished Goods Warehouse";
+    var activeOrders = ViewBag.ActiveOrders as List<Individual_project_3_EL.Models.Order> ?? new List<Individual_project_3_EL.Models.Order>();
+}
+
+<div class="container mt-4">
+    <h2>Finished Goods Warehouse Stock & Shipping</h2>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger shadow-sm">@TempData["Error"]</div>
+    }
+
+    <div class="card border-success shadow-sm mb-4 mt-4">
+        <div class="card-header bg-success text-white fw-bold">Active Customer Orders (Awaiting Workshop Production)</div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Client Name</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!activeOrders.Any())
+                    {
+                        <tr><td colspan="4" class="text-center text-muted py-3">No active client orders found with 'Draft' status.</td></tr>
+                    }
+                    @foreach (var order in activeOrders)
+                    {
+                        <tr>
+                            <td>@order.Id</td>
+                            <td>@(order.Client?.Name ?? "No Client Linked")</td>
+                            <td><span class="badge bg-secondary">@order.Status</span></td>
+                            <td>
+                                <a asp-action="LoadOrder" asp-route-id="@order.Id" class="btn btn-success btn-sm fw-bold">Load Order Items</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <h4 class="mt-4">Current Finished Goods Inventory & Shipment Processing</h4>
+    <table class="table table-striped table-bordered mt-2">
+        <thead class="table-dark">
+            <tr>
+                <th>Order ID</th>
+                <th>Garment Model</th>
+                <th>Available In Stock (Physical)</th>
+                <th>Total Shipped to Client</th>
+                <th>Action: Ship to Client</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="5" class="text-center text-muted py-3">No finished garments currently in stock. Load an active order above to register items from workshop!</td></tr>
+            }
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.OrderId</td>
+                    <td>@item.ModelName</td>
+                    <td class="fw-bold text-success fs-5">@item.InStockQuantity.ToString("F2") pcs.</td>
+                    <td class="text-primary fw-bold">@item.ShippedQuantity.ToString("F2") pcs.</td>
+                    <td>
+                        <form asp-action="AtkrautKlientam" method="post" class="row g-2 align-items-center">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="stockId" value="@item.Id" />
+                            <div class="col-auto">
+                                <input type="text" name="atkraušanasSkaits" class="form-control form-control-sm numlock-fix"
+                                       inputmode="decimal" placeholder="0.00" style="width:100px;" required />
+                            </div>
+                            <div class="col-auto">
+                                <button type="submit" class="btn btn-dark btn-sm fw-bold">Ship Items</button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<script>
+    document.querySelectorAll('.numlock-fix').forEach(input => {
+        input.addEventListener('input', function() {
+            this.value = this.value.replace(',', '.');
+        });
+    });
+</script>

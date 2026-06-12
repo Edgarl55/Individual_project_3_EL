@@ -1,0 +1,133 @@
+﻿@model Individual_project_3_EL.Models.PurchaseOrder
+
+@{
+    ViewData["Title"] = "Izveidot Iepirkumu";
+}
+
+<div class="container mt-4">
+    <h2>Create Material Purchase Order</h2>
+    <hr />
+
+    <form asp-action="Create" method="post">
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label">Select Supplier</label>
+                <select name="supplierId" class="form-select" required>
+                    <option value="">-- Choose Supplier --</option>
+                    @foreach (var sup in ViewBag.Suppliers)
+                    {
+                        <option value="@sup.Id">@sup.Name</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <h4 class="mt-4">Order Items</h4>
+        <table class="table table-bordered align-middle" id="poTable">
+            <thead class="table-secondary">
+                <tr>
+                    <th>Material Name</th>
+                    <th style="width: 110px;">Code</th>
+                    <th style="width: 130px;">Type</th>
+                    <th style="width: 120px;">Color</th>
+                    <th style="width: 90px;">Size</th>
+                    <th style="width: 150px;">Quantity</th>
+                    <th style="width: 150px;">Price (€)</th>
+                    <th style="width: 50px;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="po-row">
+                    <td>
+                        <select name="materialIds" class="form-select material-select" onchange="updateMaterialRowDetails(this)" required>
+                            <option value="">-- Choose Material --</option>
+                            @foreach (var mat in ViewBag.Materials)
+                            {
+                                <option value="@mat.Id" data-code="@mat.Code" data-type="@mat.Type" data-color="@mat.Color" data-size="@mat.Size" data-unit="@mat.Unit">
+                                    @mat.Name
+                                </option>
+                            }
+                        </select>
+                    </td>
+                    <td><span class="text-muted code-span">-</span></td>
+                    <td><span class="text-muted type-span">-</span></td>
+                    <td><span class="text-muted color-span">-</span></td>
+                    <td><span class="text-muted size-span">-</span></td>
+                    <td>
+                        <div class="input-group">
+                            <input type="text" name="quantities" class="form-control text-end" placeholder="0.00" required />
+                            <span class="input-group-text unit-badge">-</span>
+                        </div>
+                    </td>
+                    <td>
+                        <input type="text" name="prices" class="form-control text-end" placeholder="0.00" required />
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">X</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <button type="button" class="btn btn-secondary btn-sm mb-4" id="addItemBtn">Add Item Row</button>
+
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">Save Purchase Order</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        function updateMaterialRowDetails(selectElement) {
+            var row = selectElement.closest('tr');
+            var selectedOption = selectElement.options[selectElement.selectedIndex];
+
+            var codeSpan = row.querySelector('.code-span');
+            var typeSpan = row.querySelector('.type-span');
+            var colorSpan = row.querySelector('.color-span');
+            var sizeSpan = row.querySelector('.size-span');
+            var unitBadge = row.querySelector('.unit-badge');
+
+            if (selectedOption.value) {
+                codeSpan.innerText = selectedOption.getAttribute('data-code') || '-';
+                typeSpan.innerText = selectedOption.getAttribute('data-type') || '-';
+                colorSpan.innerText = selectedOption.getAttribute('data-color') || '-';
+                sizeSpan.innerText = selectedOption.getAttribute('data-size') || '-';
+                unitBadge.innerText = selectedOption.getAttribute('data-unit') || '-';
+            } else {
+                codeSpan.innerText = '-';
+                typeSpan.innerText = '-';
+                colorSpan.innerText = '-';
+                sizeSpan.innerText = '-';
+                unitBadge.innerText = '-';
+            }
+        }
+
+        document.getElementById('addItemBtn').addEventListener('click', function () {
+            var tableBody = document.querySelector('#poTable tbody');
+            var firstRow = tableBody.querySelector('.po-row');
+            if (firstRow) {
+                var newRow = firstRow.cloneNode(true);
+                newRow.querySelector('select').value = '';
+                newRow.querySelector('.code-span').innerText = '-';
+                newRow.querySelector('.type-span').innerText = '-';
+                newRow.querySelector('.color-span').innerText = '-';
+                newRow.querySelector('.size-span').innerText = '-';
+                newRow.querySelector('.unit-badge').innerText = '-';
+                newRow.querySelectorAll('input').forEach(i => i.value = '');
+                tableBody.appendChild(newRow);
+            }
+        });
+
+        function removeRow(button) {
+            var tableBody = document.querySelector('#poTable tbody');
+            if (tableBody.querySelectorAll('tr').length > 1) {
+                button.closest('tr').remove();
+            } else {
+                alert("A purchase order must have at least one item row.");
+            }
+        }
+    </script>
+}

@@ -1,0 +1,61 @@
+﻿@model IEnumerable<Individual_project_3_EL.Models.Bom>
+
+@{
+    ViewData["Title"] = "BOM Saraksts";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Bill of Materials (BOM)</h2>
+        <a asp-action="Create" class="btn btn-primary">Create New BOM</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">No BOM specifications found.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Garment Model Name</th>
+                        <th>Created Date</th>
+                        <th>Status</th>
+                        <th class="text-end" style="width: 250px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var bom in Model)
+                    {
+                        <tr>
+                            <td><strong>@bom.ModelName</strong></td>
+                            <td>@bom.CreatedDate.ToString("yyyy-MM-dd")</td>
+                            <td>
+                                <span class="badge @(bom.Status == "Approved" ? "bg-success" : "bg-warning text-dark")">
+                                    @bom.Status
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex justify-content-end gap-1">
+                                    @if (bom.Status == "Draft")
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@bom.Id" class="btn btn-sm btn-warning">Edit</a>
+
+                                        <form asp-action="Approve" asp-route-id="@bom.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                        </form>
+                                    }
+                                    <form asp-action="Delete" asp-route-id="@bom.Id" method="post" class="d-inline" onsubmit="return confirm('Are you sure?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

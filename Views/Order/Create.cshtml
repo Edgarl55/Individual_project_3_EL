@@ -1,0 +1,88 @@
+﻿@model Individual_project_3_EL.Models.Order
+
+@{
+    ViewData["Title"] = "Create Order";
+}
+
+<div class="container mt-4">
+    <h2>Create New Sales Order</h2>
+    <hr />
+
+    <form asp-action="Create" method="post">
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label">Order Number</label>
+                <input asp-for="OrderNumber" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Client</label>
+                <select name="clientId" class="form-select" required>
+                    <option value="">-- Select Client --</option>
+                    @foreach (var client in ViewBag.Clients)
+                    {
+                        <option value="@client.Id">@client.Name</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <h4 class="mt-4">Order Models</h4>
+        <table class="table table-bordered" id="modelsTable">
+            <thead class="table-secondary">
+                <tr>
+                    <th>Model Name</th>
+                    <th>Color</th>
+                    <th>Size</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th style="width: 50px;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><input type="text" name="modelNames" class="form-control" required /></td>
+                    <td><input type="text" name="colors" class="form-control" required /></td>
+                    <td><input type="text" name="sizes" class="form-control" required /></td>
+                    <td><input type="number" name="quantities" class="form-control" min="1" required /></td>
+                    <td><input type="text" name="prices" class="form-control" placeholder="0.00" required /></td>
+                    <td><button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">X</button></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="mb-4">
+            <button type="button" class="btn btn-secondary btn-sm" id="addRowBtn">Add Model Row</button>
+        </div>
+
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">Save Order</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('addRowBtn').addEventListener('click', function () {
+            var tableBody = document.querySelector('#modelsTable tbody');
+            var firstRow = tableBody.querySelector('tr');
+            var newRow = firstRow.cloneNode(true);
+
+            var inputs = newRow.querySelectorAll('input');
+            inputs.forEach(function(input) {
+                input.value = '';
+            });
+
+            tableBody.appendChild(newRow);
+        });
+
+        function removeRow(button) {
+            var tableBody = document.querySelector('#modelsTable tbody');
+            if (tableBody.querySelectorAll('tr').length > 1) {
+                button.closest('tr').remove();
+            } else {
+                alert("An order must have at least one model row.");
+            }
+        }
+    </script>
+}

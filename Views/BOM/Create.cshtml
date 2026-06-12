@@ -1,0 +1,158 @@
+﻿@model Individual_project_3_EL.Models.Bom
+
+@{
+    ViewData["Title"] = "Izveidot BOM";
+}
+
+<div class="container mt-4">
+    <h2>Create Material Specification (BOM)</h2>
+    <hr />
+
+    <form asp-action="Create" method="post">
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label">Select Active Sales Order</label>
+                <select name="orderId" id="orderSelect" class="form-select" required>
+                    <option value="">-- Choose Order --</option>
+                    @foreach (var order in ViewBag.Orders)
+                    {
+                        <option value="@order.Id" data-models="@string.Join(",", order.ModelNames)">
+                            Order #@order.OrderNumber (@order.Client.Name)
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Garment Model Name</label>
+                <select name="modelName" id="modelSelect" class="form-select" required>
+                    <option value="">-- First Select an Order --</option>
+                </select>
+            </div>
+        </div>
+
+        <h4 class="mt-4">Materials &amp; Consumption Norms</h4>
+        <table class="table table-bordered align-middle" id="bomTable">
+            <thead class="table-secondary">
+                <tr>
+                    <th>Material Name</th>
+                    <th style="width: 120px;">Code</th>
+                    <th style="width: 150px;">Type</th>
+                    <th style="width: 130px;">Color</th>
+                    <th style="width: 100px;">Size</th>
+                    <th style="width: 180px;">Consumption Norm</th>
+                    <th style="width: 50px;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="bom-row">
+                    <td>
+                        <select name="materialIds" class="form-select material-select" onchange="updateMaterialRowDetails(this)" required>
+                            <option value="">-- Choose Material --</option>
+                            @foreach (var mat in ViewBag.Materials)
+                            {
+                                <option value="@mat.Id" data-code="@mat.Code" data-type="@mat.Type" data-color="@mat.Color" data-size="@mat.Size" data-unit="@mat.Unit">
+                                    @mat.Name
+                                </option>
+                            }
+                        </select>
+                    </td>
+                    <td><span class="text-muted code-span">-</span></td>
+                    <td><span class="text-muted type-span">-</span></td>
+                    <td><span class="text-muted color-span">-</span></td>
+                    <td><span class="text-muted size-span">-</span></td>
+                    <td>
+                        <div class="input-group">
+                            <input type="text" name="consumptionNorms" class="form-control text-end" placeholder="0.000" required />
+                            <span class="input-group-text unit-badge">-</span>
+                        </div>
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">X</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <button type="button" class="btn btn-secondary btn-sm mb-4" id="addMaterialBtn">Add Material Row</button>
+
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">Save Specification</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('orderSelect').addEventListener('change', function() {
+            var selectedOption = this.options[this.selectedIndex];
+            var modelSelect = document.getElementById('modelSelect');
+            modelSelect.innerHTML = '<option value="">-- Select Model --</option>';
+
+            if(selectedOption && selectedOption.value) {
+                var attr = selectedOption.getAttribute('data-models');
+                if(attr) {
+                    var models = attr.split(',');
+                    models.forEach(function(model) {
+                        if(model.trim()) {
+                            var opt = document.createElement('option');
+                            opt.value = model.trim();
+                            opt.innerHTML = model.trim();
+                            modelSelect.appendChild(opt);
+                        }
+                    });
+                }
+            }
+        });
+
+        function updateMaterialRowDetails(selectElement) {
+            var row = selectElement.closest('tr');
+            var selectedOption = selectElement.options[selectElement.selectedIndex];
+
+            var codeSpan = row.querySelector('.code-span');
+            var typeSpan = row.querySelector('.type-span');
+            var colorSpan = row.querySelector('.color-span');
+            var sizeSpan = row.querySelector('.size-span');
+            var unitBadge = row.querySelector('.unit-badge');
+
+            if (selectedOption.value) {
+                codeSpan.innerText = selectedOption.getAttribute('data-code') || '-';
+                typeSpan.innerText = selectedOption.getAttribute('data-type') || '-';
+                colorSpan.innerText = selectedOption.getAttribute('data-color') || '-';
+                sizeSpan.innerText = selectedOption.getAttribute('data-size') || '-';
+                unitBadge.innerText = selectedOption.getAttribute('data-unit') || '-';
+            } else {
+                codeSpan.innerText = '-';
+                typeSpan.innerText = '-';
+                colorSpan.innerText = '-';
+                sizeSpan.innerText = '-';
+                unitBadge.innerText = '-';
+            }
+        }
+
+        document.getElementById('addMaterialBtn').addEventListener('click', function () {
+            var tableBody = document.querySelector('#bomTable tbody');
+            var firstRow = tableBody.querySelector('.bom-row');
+            if (firstRow) {
+                var newRow = firstRow.cloneNode(true);
+                newRow.querySelector('select').value = '';
+                newRow.querySelector('.code-span').innerText = '-';
+                newRow.querySelector('.type-span').innerText = '-';
+                newRow.querySelector('.color-span').innerText = '-';
+                newRow.querySelector('.size-span').innerText = '-';
+                newRow.querySelector('.unit-badge').innerText = '-';
+                newRow.querySelector('input').value = '';
+                tableBody.appendChild(newRow);
+            }
+        });
+
+        function removeRow(button) {
+            var tableBody = document.querySelector('#bomTable tbody');
+            if (tableBody.querySelectorAll('tr').length > 1) {
+                button.closest('tr').remove();
+            } else {
+                alert("A BOM specification must have at least one material row.");
+            }
+        }
+    </script>
+}
